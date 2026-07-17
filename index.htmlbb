@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกข้อมูลนักเรียน</title>
+    <!-- นำเข้าฟอนต์ Kanit จาก Google Fonts เพื่อความทันสมัย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS Reset & Variables --- */
+        :root {
+            --bg-color: #0f172a;       /* ดำเข้มอมน้ำเงิน */
+            --card-bg: #1e293b;        /* เทาเข้มสำหรับตัวการ์ด */
+            --primary: #10b981;        /* เขียวมรกตหลัก */
+            --primary-hover: #059669;  /* เขียวเข้มขึ้นเมื่อ Hover */
+            --primary-glow: rgba(16, 185, 129, 0.2);
+            --text-main: #f8fafc;      /* ตัวหนังสือหลัก ขาวนวล */
+            --text-muted: #94a3b8;     /* ตัวหนังสือรอง/คำอธิบาย */
+            --border-color: #334155;   /* ขอบเส้นสีเทาเข้ม */
+            --input-bg: #0f172a;       /* พื้นหลังช่องกรอกข้อมูล */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        /* --- Container Layout --- */
+        .form-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 900px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- Header --- */
+        .form-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        .form-header h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .form-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 0.5rem;
+        }
+
+        /* --- Form Sections --- */
+        fieldset {
+            border: none;
+            margin-bottom: 2.5rem;
+        }
+
+        legend {
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        legend::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background-color: var(--primary);
+            margin-right: 10px;
+            border-radius: 4px;
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        /* --- Grid System for Responsive Inputs --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.25rem;
+        }
+
+        /* Utility classes for Grid Columns */
+        .col-12 { grid-column: span 12; }
+        .col-8  { grid-column: span 8; }
+        .col-6  { grid-column: span 6; }
+        .col-4  { grid-column: span 4; }
+        .col-3  { grid-column: span 3; }
+        .col-2  { grid-column: span 2; }
+
+        /* --- Form Controls & Fields --- */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="url"],
+        select,
+        textarea {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            outline: none;
+        }
+
+        /* Focus states for input */
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        /* Textarea style */
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* --- Customize Radio & Checkbox --- */
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-top: 0.25rem;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Custom inputs to match the dark green theme */
+        input[type="radio"], input[type="checkbox"] {
+            appearance: none;
+            background-color: var(--input-bg);
+            border: 2px solid var(--border-color);
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            display: grid;
+            place-content: center;
+            cursor: pointer;
+            transition: 0.15s all ease;
+        }
+
+        input[type="radio"] {
+            border-radius: 50%;
+        }
+
+        input[type="radio"]::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            background-color: var(--primary);
+        }
+
+        input[type="radio"]:checked::before {
+            transform: scale(1);
+        }
+
+        input[type="checkbox"]::before {
+            content: "✓";
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--bg-color);
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+        }
+
+        input[type="checkbox"]:checked::before {
+            transform: scale(1);
+        }
+
+        input[type="radio"]:checked, input[type="checkbox"]:checked {
+            border-color: var(--primary);
+            background-color: var(--primary);
+        }
+
+        /* Color Picker Styling */
+        .color-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        input[type="color"] {
+            appearance: none;
+            border: none;
+            width: 50px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: none;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        /* File Upload Styling */
+        input[type="file"] {
+            border: 2px dashed var(--border-color);
+            padding: 1rem;
+            background-color: var(--input-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        input[type="file"]::file-selector-button {
+            background-color: var(--primary);
+            color: var(--bg-color);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* --- Terms & Conditions Area --- */
+        .terms-container {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* --- Form Actions / Buttons --- */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .btn-submit {
+            background-color: var(--primary);
+            color: var(--bg-color);
+            border: none;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--primary-glow);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-reset:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-color: #ef4444;
+        }
+
+        /* --- Responsive Design (Mobile First adjustments) --- */
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 1.5rem;
+            }
+
+            .form-header h1 {
+                font-size: 1.6rem;
+            }
+
+            /* แปลง Grid 12 Columns ให้กลายเป็นแถวเดี่ยวสำหรับหน้าจอเล็ก */
+            .col-12, .col-8, .col-6, .col-4, .col-3, .col-2 {
+                grid-column: span 12;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <div class="form-header">
+            <h1>Student Registration</h1>
+            <p>ระบบบันทึกข้อมูลและลงทะเบียนประวัตินักเรียนออนไลน์</p>
+        </div>
+
+        <form action="#" method="POST" enctype="multipart/form-data">
+            
+            <!-- 1. ข้อมูลส่วนตัว -->
+            <fieldset>
+                <legend>ข้อมูลส่วนตัว</legend>
+                <div class="form-grid">
+                    <div class="form-group col-3">
+                        <label for="prefix">คำนำหน้า <span style="color: var(--primary);">*</span></label>
+                        <select id="prefix" name="prefix" required>
+                            <option value="" disabled selected>เลือก...</option>
+                            <option value="mr">นาย</option>
+                            <option value="miss">นางสาว</option>
+                            <option value="boy">เด็กชาย</option>
+                            <option value="girl">เด็กหญิง</option>
+                            <option value="other">อื่นๆ</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="fullname">ชื่อ-นามสกุล <span style="color: var(--primary);">*</span></label>
+                        <input type="text" id="fullname" name="fullname" placeholder="สมชาย ใจดี" required>
+                    </div>
+                    <div class="form-group col-3">
+                        <label for="nickname">ชื่อเล่น</label>
+                        <input type="text" id="nickname" name="nickname" placeholder="เช่น บอย">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="student_id">เลขประจำตัวนักเรียน <span style="color: var(--primary);">*</span></label>
+                        <input type="text" id="student_id" name="student_id" placeholder="ระบุเลข 5 หลัก" pattern="[0-9]{5}" title="กรุณากรอกตัวเลข 5 หลัก" required>
+                    </div>
+                    <div class="form-group col-5">
+                        <label for="dob">วันเดือนปีเกิด <span style="color: var(--primary);">*</span></label>
+                        <input type="date" id="dob" name="dob" required>
+                    </div>
+                    <div class="form-group col-3">
+                        <label for="age">อายุ <span style="color: var(--primary);">*</span></label>
+                        <input type="number" id="age" name="age" min="1" max="100" placeholder="ปี" required>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 2. ข้อมูลการติดต่อ -->
+            <fieldset>
+                <legend>ข้อมูลการติดต่อ</legend>
+                <div class="form-grid">
+                    <div class="form-group col-6">
+                        <label for="email">อีเมล <span style="color: var(--primary);">*</span></label>
+                        <input type="email" id="email" name="email" placeholder="student@example.com" required>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="phone">เบอร์โทรศัพท์ <span style="color: var(--primary);">*</span></label>
+                        <input type="tel" id="phone" name="phone" placeholder="0XXXXXXXXX" pattern="[0-9]{9,10}" title="กรุณากรอกเบอร์โทรศัพท์ 9-10 หลัก" required>
+                    </div>
+                    <div class="form-group col-12">
+                        <label for="address">ที่อยู่ปัจจุบัน <span style="color: var(--primary);">*</span></label>
+                        <textarea id="address" name="address" placeholder="บ้านเลขที่, ถนน, ตำบล, อำเภอ..." required></textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 3. ข้อมูลส่วนบุคคล -->
+            <fieldset>
+                <legend>ข้อมูลส่วนบุคคล</legend>
+                <div class="form-grid">
+                    <div class="form-group col-4">
+                        <label>เพศ <span style="color: var(--primary);">*</span></label>
+                        <div class="radio-group">
+                            <label class="check-item">
+                                <input type="radio" name="gender" value="male" required> ชาย
+                            </label>
+                            <label class="check-item">
+                                <input type="radio" name="gender" value="female"> หญิง
+                            </label>
+                            <label class="check-item">
+                                <input type="radio" name="gender" value="other"> ไม่ระบุ
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group col-3">
+                        <label for="religion">ศาสนา</label>
+                        <select id="religion" name="religion">
+                            <option value="" disabled selected>เลือกศาสนา...</option>
+                            <option value="buddhism">พุทธ</option>
+                            <option value="islam">อิสลาม</option>
+                            <option value="christianity">คริสต์</option>
+                            <option value="other">อื่นๆ / ไม่ระบุ</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-3">
+                        <label for="province">จังหวัด <span style="color: var(--primary);">*</span></label>
+                        <select id="province" name="province" required>
+                            <option value="" disabled selected>เลือกจังหวัด...</option>
+                            <option value="bangkok">กรุงเทพมหานคร</option>
+                            <option value="chiangmai">เชียงใหม่</option>
+                            <option value="khonkaen">ขอนแก่น</option>
+                            <option value="chonburi">ชลบุรี</option>
+                            <option value="other">จังหวัดอื่นๆ</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-2">
+                        <label for="blood_group">กรุ๊ปเลือด <span style="color: var(--primary);">*</span></label>
+                        <select id="blood_group" name="blood_group" required>
+                            <option value="" disabled selected>...</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="O">O</option>
+                            <option value="AB">AB</option>
+                        </select>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 4. ความสนใจ -->
+            <fieldset>
+                <legend>ความสนใจ</legend>
+                <div class="form-grid">
+                    <div class="form-group col-6">
+                        <label>งานอดิเรก (เลือกได้หลายข้อ)</label>
+                        <div class="checkbox-group">
+                            <label class="check-item">
+                                <input type="checkbox" name="hobbies" value="reading"> อ่านหนังสือ
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="hobbies" value="gaming"> เล่นเกม
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="hobbies" value="sports"> เล่นกีฬา
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="hobbies" value="music"> ฟังเพลง
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group col-2">
+                        <label for="fav_color">สีที่ชอบ</label>
+                        <div class="color-picker-container">
+                            <input type="color" id="fav_color" name="fav_color" value="#10b981">
+                        </div>
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="website">เว็บไซต์ที่ชอบ</label>
+                        <input type="url" id="website" name="website" placeholder="https://example.com">
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 5. ข้อมูลการศึกษา -->
+            <fieldset>
+                <legend>ข้อมูลการศึกษา</legend>
+                <div class="form-grid">
+                    <div class="form-group col-3">
+                        <label for="grade_level">ระดับชั้น <span style="color: var(--primary);">*</span></label>
+                        <select id="grade_level" name="grade_level" required>
+                            <option value="" disabled selected>เลือกระดับชั้น...</option>
+                            <option value="m1">มัธยมศึกษาปีที่ 1</option>
+                            <option value="m2">มัธยมศึกษาปีที่ 2</option>
+                            <option value="m3">มัธยมศึกษาปีที่ 3</option>
+                            <option value="m4">มัธยมศึกษาปีที่ 4</option>
+                            <option value="m5">มัธยมศึกษาปีที่ 5</option>
+                            <option value="m6">มัธยมศึกษาปีที่ 6</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-3">
+                        <label for="classroom">ห้องเรียน <span style="color: var(--primary);">*</span></label>
+                        <input type="text" id="classroom" name="classroom" placeholder="เช่น ห้อง 1 หรือ 4/2" required>
+                    </div>
+                    <div class="form-group col-3">
+                        <label for="program">แผนการเรียน</label>
+                        <input type="text" id="program" name="program" placeholder="เช่น วิทย์-คณิต / ศิลป์-ภาษา">
+                    </div>
+                    <div class="form-group col-3">
+                        <label for="gpa">เกรดเฉลี่ย (GPAX) <span style="color: var(--primary);">*</span></label>
+                        <input type="number" id="gpa" name="gpa" min="0.00" max="4.00" step="0.01" placeholder="0.00 - 4.00" required>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 6. การอัปโหลดไฟล์ -->
+            <fieldset>
+                <legend>การอัปโหลดไฟล์</legend>
+                <div class="form-grid">
+                    <div class="form-group col-6">
+                        <label for="profile_pic">รูปภาพประจำตัว <span style="color: var(--primary);">*</span></label>
+                        <input type="file" id="profile_pic" name="profile_pic" accept="image/*" required>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="documents">เอกสารเพิ่มเติม (เช่น ทะเบียนบ้าน, วุฒิการศึกษา)</label>
+                        <input type="file" id="documents" name="documents" multiple>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 7. ความคิดเห็นเพิ่มเติม -->
+            <fieldset>
+                <legend>ความคิดเห็นเพิ่มเติม</legend>
+                <div class="form-grid">
+                    <div class="form-group col-12">
+                        <label for="comments">ข้อเสนอแนะ / ข้อมูลเพิ่มเติมเพิ่มเติมที่ต้องการแจ้งให้ทราบ</label>
+                        <textarea id="comments" name="comments" placeholder="พิมพ์รายละเอียดของคุณที่นี่..."></textarea>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 8. ยืนยันข้อมูล -->
+            <div class="terms-container">
+                <label class="check-item">
+                    <input type="checkbox" name="agree" required> ข้าพเจ้ายอมรับเงื่อนไขการใช้งานและขอยืนยันว่าข้อมูลทั้งหมดเป็นความจริง <span style="color: var(--primary);">*</span>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="reset" class="btn btn-reset">ล้างข้อมูล</button>
+                <button type="submit" class="btn btn-submit">ส่งข้อมูลนักเรียน</button>
+            </div>
+
+        </form>
+    </div>
+
+</body>
+</html>
